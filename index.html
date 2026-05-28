@@ -1,0 +1,1584 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>TontineGabon — Votre cercle financier</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --gabon-green: #009e60;
+  --gabon-yellow: #fcd116;
+  --gabon-blue: #003f87;
+  --green-dark: #007a4a;
+  --green-light: #00c97a;
+  --yellow-dark: #e5bc00;
+  --blue-dark: #002d60;
+  --blue-light: #1a5cb5;
+  --bg: #0a0f1a;
+  --bg2: #111827;
+  --bg3: #1a2435;
+  --bg4: #222e42;
+  --surface: #1e2d42;
+  --surface2: #253347;
+  --border: rgba(0,158,96,0.18);
+  --border2: rgba(252,209,22,0.15);
+  --text: #f0f4ff;
+  --text2: #a8bbd4;
+  --text3: #6b85a0;
+  --danger: #e74c3c;
+  --success: #2ecc71;
+  --warn: #f39c12;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --shadow: 0 8px 32px rgba(0,0,0,0.4);
+  --glow-green: 0 0 20px rgba(0,158,96,0.25);
+  --glow-yellow: 0 0 20px rgba(252,209,22,0.2);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;}
+
+/* ── SCROLLBARS ── */
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:var(--bg2);}
+::-webkit-scrollbar-thumb{background:var(--gabon-green);border-radius:4px;}
+
+/* ── LOADER ── */
+#loader{position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;}
+.loader-flag{display:flex;width:90px;height:60px;border-radius:6px;overflow:hidden;box-shadow:var(--shadow);}
+.loader-flag span{flex:1;}
+.loader-flag span:nth-child(1){background:var(--gabon-green);}
+.loader-flag span:nth-child(2){background:var(--gabon-yellow);}
+.loader-flag span:nth-child(3){background:var(--gabon-blue);}
+.loader-title{font-family:'Sora',sans-serif;font-size:22px;font-weight:700;color:var(--text);}
+.loader-title span{color:var(--gabon-green);}
+.loader-bar{width:160px;height:3px;background:var(--bg3);border-radius:2px;overflow:hidden;}
+.loader-bar-fill{height:100%;background:linear-gradient(90deg,var(--gabon-green),var(--gabon-yellow));border-radius:2px;animation:loadbar 1.8s ease-in-out infinite;}
+@keyframes loadbar{0%{width:0;margin-left:0;}50%{width:100%;margin-left:0;}100%{width:0;margin-left:100%;}}
+
+/* ── AUTH SCREENS ── */
+#auth-screen{position:fixed;inset:0;background:var(--bg);z-index:100;display:flex;align-items:center;justify-content:center;overflow-y:auto;}
+.auth-wrap{width:100%;max-width:440px;padding:24px;}
+.auth-logo{text-align:center;margin-bottom:32px;}
+.auth-logo .flag-mini{display:inline-flex;width:52px;height:34px;border-radius:4px;overflow:hidden;margin-bottom:12px;box-shadow:var(--shadow);}
+.auth-logo .flag-mini span{flex:1;}
+.auth-logo .flag-mini span:nth-child(1){background:var(--gabon-green);}
+.auth-logo .flag-mini span:nth-child(2){background:var(--gabon-yellow);}
+.auth-logo .flag-mini span:nth-child(3){background:var(--gabon-blue);}
+.auth-logo h1{font-family:'Sora',sans-serif;font-size:26px;font-weight:800;color:var(--text);}
+.auth-logo h1 span{color:var(--gabon-green);}
+.auth-logo p{color:var(--text2);font-size:13px;margin-top:4px;}
+.auth-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:28px;box-shadow:var(--shadow);}
+.auth-tabs{display:flex;gap:4px;background:var(--bg3);border-radius:var(--radius-sm);padding:4px;margin-bottom:24px;}
+.auth-tab{flex:1;padding:9px;text-align:center;border-radius:6px;cursor:pointer;font-size:13px;font-weight:500;color:var(--text2);transition:.2s;}
+.auth-tab.active{background:var(--gabon-green);color:#fff;}
+.form-group{margin-bottom:16px;}
+.form-group label{display:block;font-size:12px;font-weight:600;color:var(--text2);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px;}
+.form-group input, .form-group select{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:11px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:.2s;}
+.form-group input:focus, .form-group select:focus{border-color:var(--gabon-green);box-shadow:0 0 0 3px rgba(0,158,96,.12);}
+.form-group input::placeholder{color:var(--text3);}
+.pwd-strength{margin-top:6px;display:flex;gap:4px;}
+.pwd-bar{flex:1;height:3px;border-radius:2px;background:var(--bg4);transition:.3s;}
+.pwd-bar.active-1{background:var(--danger);}
+.pwd-bar.active-2{background:var(--warn);}
+.pwd-bar.active-3{background:var(--gabon-yellow);}
+.pwd-bar.active-4{background:var(--gabon-green);}
+.pwd-label{font-size:11px;color:var(--text3);margin-top:4px;}
+.btn{width:100%;padding:13px;border:none;border-radius:var(--radius-sm);font-family:'Sora',sans-serif;font-weight:600;font-size:14px;cursor:pointer;transition:.2s;display:flex;align-items:center;justify-content:center;gap:8px;}
+.btn-primary{background:linear-gradient(135deg,var(--gabon-green),var(--green-dark));color:#fff;box-shadow:var(--glow-green);}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 0 30px rgba(0,158,96,.4);}
+.btn-secondary{background:var(--bg4);color:var(--text);border:1px solid var(--border);}
+.btn-secondary:hover{background:var(--bg3);}
+.btn-danger{background:var(--danger);color:#fff;}
+.btn-yellow{background:linear-gradient(135deg,var(--gabon-yellow),var(--yellow-dark));color:#111;}
+.btn-sm{padding:7px 14px;width:auto;font-size:12px;}
+.auth-err{background:rgba(231,76,60,.12);border:1px solid rgba(231,76,60,.3);border-radius:var(--radius-sm);padding:10px 14px;font-size:13px;color:#ff6b6b;margin-bottom:14px;display:none;}
+
+/* ── APP LAYOUT ── */
+#app{display:none;flex-direction:column;height:100vh;}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 20px;height:56px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;position:relative;z-index:10;}
+.topbar-left{display:flex;align-items:center;gap:12px;}
+.topbar-logo{font-family:'Sora',sans-serif;font-weight:800;font-size:17px;}
+.topbar-logo span{color:var(--gabon-green);}
+.flag-stripe{display:flex;width:28px;height:18px;border-radius:3px;overflow:hidden;}
+.flag-stripe span{flex:1;}
+.flag-stripe span:nth-child(1){background:var(--gabon-green);}
+.flag-stripe span:nth-child(2){background:var(--gabon-yellow);}
+.flag-stripe span:nth-child(3){background:var(--gabon-blue);}
+.topbar-right{display:flex;align-items:center;gap:12px;}
+.notif-btn{position:relative;background:var(--bg3);border:1px solid var(--border);border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;transition:.2s;}
+.notif-btn:hover{background:var(--bg4);}
+.notif-badge{position:absolute;top:-3px;right:-3px;background:var(--danger);color:#fff;border-radius:50%;width:17px;height:17px;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+.avatar-btn{background:linear-gradient(135deg,var(--gabon-green),var(--gabon-blue));border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-weight:700;font-size:14px;cursor:pointer;color:#fff;}
+
+.main-layout{display:flex;flex:1;overflow:hidden;}
+.sidebar{width:200px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto;}
+.sidebar-nav{padding:12px 8px;flex:1;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--radius-sm);cursor:pointer;font-size:13px;font-weight:500;color:var(--text2);transition:.15s;margin-bottom:2px;}
+.nav-item:hover{background:var(--bg3);color:var(--text);}
+.nav-item.active{background:rgba(0,158,96,.15);color:var(--gabon-green);font-weight:600;}
+.nav-item .nav-icon{font-size:16px;width:20px;text-align:center;}
+.nav-badge{margin-left:auto;background:var(--danger);color:#fff;border-radius:10px;padding:1px 7px;font-size:10px;font-weight:700;}
+.sidebar-bottom{padding:12px 8px;border-top:1px solid var(--border);}
+
+.content{flex:1;overflow-y:auto;padding:20px;}
+
+/* ── PAGES ── */
+.page{display:none;animation:fadeIn .25s ease;}
+.page.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── COMMON COMPONENTS ── */
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.page-title{font-family:'Sora',sans-serif;font-size:20px;font-weight:700;}
+.page-title span{color:var(--gabon-green);}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;}
+.card-sm{padding:14px;}
+
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:20px;}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;position:relative;overflow:hidden;}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.stat-card.green::before{background:linear-gradient(90deg,var(--gabon-green),var(--green-light));}
+.stat-card.yellow::before{background:linear-gradient(90deg,var(--gabon-yellow),var(--yellow-dark));}
+.stat-card.blue::before{background:linear-gradient(90deg,var(--gabon-blue),var(--blue-light));}
+.stat-card.red::before{background:linear-gradient(90deg,var(--danger),#ff6b6b);}
+.stat-label{font-size:11px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;}
+.stat-value{font-family:'Sora',sans-serif;font-size:22px;font-weight:700;}
+.stat-sub{font-size:11px;color:var(--text3);margin-top:4px;}
+
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;}
+.badge-green{background:rgba(0,158,96,.15);color:var(--gabon-green);}
+.badge-yellow{background:rgba(252,209,22,.15);color:var(--gabon-yellow);}
+.badge-blue{background:rgba(0,63,135,.25);color:#5b9bd5;}
+.badge-red{background:rgba(231,76,60,.15);color:#ff6b6b;}
+.badge-gray{background:var(--bg4);color:var(--text2);}
+
+table{width:100%;border-collapse:collapse;}
+th{text-align:left;font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;padding:10px 12px;border-bottom:1px solid var(--border);}
+td{padding:11px 12px;font-size:13px;border-bottom:1px solid rgba(255,255,255,.04);}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(255,255,255,.02);}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);z-index:500;display:none;align-items:center;justify-content:center;padding:20px;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:24px;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;animation:modalIn .2s ease;}
+@keyframes modalIn{from{opacity:0;transform:scale(.95);}to{opacity:1;transform:scale(1);}}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.modal-title{font-family:'Sora',sans-serif;font-size:16px;font-weight:700;}
+.modal-close{background:var(--bg4);border:none;color:var(--text2);width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;}
+.modal-footer{display:flex;gap:10px;margin-top:20px;}
+.modal-footer .btn{flex:1;}
+
+/* ── NOTIFICATIONS PANEL ── */
+.notif-panel{position:fixed;top:56px;right:0;width:340px;height:calc(100vh - 56px);background:var(--surface);border-left:1px solid var(--border);z-index:200;transform:translateX(100%);transition:.3s;display:flex;flex-direction:column;}
+.notif-panel.open{transform:translateX(0);}
+.notif-panel-head{padding:16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.notif-panel-head h3{font-family:'Sora',sans-serif;font-size:15px;font-weight:700;}
+.notif-list{flex:1;overflow-y:auto;padding:8px;}
+.notif-item{padding:12px;border-radius:var(--radius-sm);margin-bottom:4px;border-left:3px solid transparent;background:var(--bg3);cursor:pointer;transition:.15s;}
+.notif-item:hover{background:var(--bg4);}
+.notif-item.unread{border-left-color:var(--gabon-green);background:rgba(0,158,96,.08);}
+.notif-item.warn{border-left-color:var(--warn);}
+.notif-item.danger{border-left-color:var(--danger);}
+.notif-item .n-title{font-size:13px;font-weight:600;margin-bottom:3px;}
+.notif-item .n-body{font-size:12px;color:var(--text2);}
+.notif-item .n-time{font-size:11px;color:var(--text3);margin-top:4px;}
+
+/* ── GROUPE CARD ── */
+.group-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;}
+.group-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;cursor:pointer;transition:.2s;position:relative;overflow:hidden;}
+.group-card::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--gabon-green),var(--gabon-yellow),var(--gabon-blue));}
+.group-card:hover{transform:translateY(-2px);box-shadow:var(--glow-green);}
+.gc-name{font-family:'Sora',sans-serif;font-size:15px;font-weight:700;margin-bottom:6px;}
+.gc-meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+.gc-info{display:flex;justify-content:space-between;font-size:12px;color:var(--text2);}
+.gc-progress{margin-top:12px;}
+.gc-progress-bar{height:4px;background:var(--bg4);border-radius:2px;margin-top:6px;overflow:hidden;}
+.gc-progress-fill{height:100%;background:linear-gradient(90deg,var(--gabon-green),var(--gabon-yellow));border-radius:2px;transition:.4s;}
+.gc-actions{display:flex;gap:6px;margin-top:14px;}
+
+/* ── MEMBER ROW ── */
+.member-row{display:flex;align-items:center;gap:12px;padding:10px;border-radius:var(--radius-sm);background:var(--bg3);margin-bottom:6px;}
+.member-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--gabon-green),var(--gabon-blue));display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-weight:700;font-size:13px;flex-shrink:0;}
+.member-info{flex:1;min-width:0;}
+.member-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.member-sub{font-size:11px;color:var(--text3);}
+.member-actions{display:flex;gap:4px;flex-shrink:0;}
+
+/* ── COMPTE ── */
+.compte-hero{background:linear-gradient(135deg,var(--gabon-green) 0%,var(--gabon-blue) 100%);border-radius:var(--radius);padding:24px;margin-bottom:20px;position:relative;overflow:hidden;}
+.compte-hero::before{content:'';position:absolute;top:-30px;right:-30px;width:120px;height:120px;background:rgba(255,255,255,.05);border-radius:50%;}
+.compte-hero::after{content:'';position:absolute;bottom:-20px;left:-20px;width:80px;height:80px;background:rgba(252,209,22,.08);border-radius:50%;}
+.compte-label{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:rgba(255,255,255,.7);margin-bottom:6px;}
+.compte-balance{font-family:'Sora',sans-serif;font-size:34px;font-weight:800;color:#fff;}
+.compte-balance span{font-size:16px;font-weight:500;opacity:.8;}
+
+/* ── TOGGLE ── */
+.toggle{width:42px;height:24px;background:var(--bg4);border-radius:12px;position:relative;cursor:pointer;transition:.2s;border:1px solid var(--border);}
+.toggle.on{background:var(--gabon-green);}
+.toggle-dot{position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s;}
+.toggle.on .toggle-dot{left:21px;}
+
+/* ── DIVIDER ── */
+.divider{height:1px;background:var(--border);margin:16px 0;}
+
+/* ── TOAST ── */
+#toast-wrap{position:fixed;bottom:20px;right:20px;z-index:9000;display:flex;flex-direction:column;gap:8px;pointer-events:none;}
+.toast{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 16px;font-size:13px;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow);animation:toastIn .3s ease;max-width:320px;pointer-events:auto;}
+.toast.success{border-left:3px solid var(--success);}
+.toast.error{border-left:3px solid var(--danger);}
+.toast.warn{border-left:3px solid var(--warn);}
+.toast.info{border-left:3px solid var(--gabon-blue);}
+@keyframes toastIn{from{opacity:0;transform:translateX(20px);}to{opacity:1;transform:translateX(0);}}
+@keyframes toastOut{to{opacity:0;transform:translateX(20px);}}
+
+/* ── PROFILE ── */
+.profile-avatar-big{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--gabon-green),var(--gabon-blue));display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-weight:700;font-size:28px;margin:0 auto 16px;}
+.empty-state{text-align:center;padding:40px 20px;color:var(--text3);}
+.empty-state .e-icon{font-size:40px;margin-bottom:12px;}
+.empty-state p{font-size:13px;}
+
+/* ── DETAIL VUE ── */
+#group-detail-view{display:none;}
+#group-detail-view.active{display:block;}
+.back-btn{display:inline-flex;align-items:center;gap:6px;color:var(--gabon-green);font-size:13px;font-weight:600;cursor:pointer;margin-bottom:16px;background:none;border:none;padding:0;}
+.back-btn:hover{text-decoration:underline;}
+.order-list .ol-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--radius-sm);background:var(--bg3);margin-bottom:6px;position:relative;}
+.ol-pos{width:26px;height:26px;border-radius:50%;background:var(--bg4);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;}
+.ol-pos.current{background:var(--gabon-green);color:#fff;}
+.ol-pos.done{background:var(--bg4);color:var(--text3);}
+.move-btns{display:flex;flex-direction:column;gap:2px;margin-left:auto;}
+.move-btn{background:var(--bg4);border:1px solid var(--border);color:var(--text2);width:22px;height:22px;border-radius:4px;cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center;}
+.move-btn:hover{background:var(--gabon-green);color:#fff;}
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-flag"><span></span><span></span><span></span></div>
+  <div class="loader-title">Tontine<span>Gabon</span></div>
+  <div class="loader-bar"><div class="loader-bar-fill"></div></div>
+</div>
+
+<!-- TOAST -->
+<div id="toast-wrap"></div>
+
+<!-- NOTIFICATION PANEL -->
+<div class="notif-panel" id="notif-panel">
+  <div class="notif-panel-head">
+    <h3>🔔 Notifications</h3>
+    <button class="btn btn-sm btn-secondary" onclick="markAllRead()">Tout lire</button>
+  </div>
+  <div class="notif-list" id="notif-list"></div>
+</div>
+
+<!-- AUTH SCREEN -->
+<div id="auth-screen">
+  <div class="auth-wrap">
+    <div class="auth-logo">
+      <div class="flag-mini" style="margin:0 auto;"><span></span><span></span><span></span></div>
+      <h1>Tontine<span>Gabon</span></h1>
+      <p>Votre cercle financier communautaire</p>
+    </div>
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <div class="auth-tab active" onclick="switchAuthTab('login')">Connexion</div>
+        <div class="auth-tab" onclick="switchAuthTab('register')">Inscription</div>
+      </div>
+      <div id="auth-err" class="auth-err"></div>
+
+      <!-- LOGIN -->
+      <div id="login-form">
+        <div class="form-group"><label>Email</label><input type="email" id="login-email" placeholder="vous@email.com"/></div>
+        <div class="form-group"><label>Mot de passe</label><input type="password" id="login-pwd" placeholder="••••••••"/></div>
+        <button class="btn btn-primary" onclick="doLogin()">Se connecter</button>
+      </div>
+
+      <!-- REGISTER -->
+      <div id="register-form" style="display:none;">
+        <div class="form-group"><label>Prénom & Nom</label><input type="text" id="reg-name" placeholder="Jean Moussavou"/></div>
+        <div class="form-group"><label>Email</label><input type="email" id="reg-email" placeholder="vous@email.com"/></div>
+        <div class="form-group"><label>Téléphone</label><input type="tel" id="reg-phone" placeholder="+241 0X XX XX XX"/></div>
+        <div class="form-group">
+          <label>Mot de passe</label>
+          <input type="password" id="reg-pwd" placeholder="Minimum 8 caractères" oninput="checkPwd(this.value)"/>
+          <div class="pwd-strength">
+            <div class="pwd-bar" id="pb1"></div>
+            <div class="pwd-bar" id="pb2"></div>
+            <div class="pwd-bar" id="pb3"></div>
+            <div class="pwd-bar" id="pb4"></div>
+          </div>
+          <div class="pwd-label" id="pwd-label">Entrez un mot de passe</div>
+        </div>
+        <div class="form-group"><label>Confirmer le mot de passe</label><input type="password" id="reg-pwd2" placeholder="••••••••"/></div>
+        <button class="btn btn-primary" onclick="doRegister()">Créer mon compte</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="flag-stripe"><span></span><span></span><span></span></div>
+      <div class="topbar-logo">Tontine<span>Gabon</span></div>
+    </div>
+    <div class="topbar-right">
+      <div class="notif-btn" onclick="toggleNotifPanel()">🔔<div class="notif-badge" id="notif-count" style="display:none;">0</div></div>
+      <div class="avatar-btn" id="topbar-avatar" onclick="navigate('profil')"></div>
+    </div>
+  </div>
+
+  <div class="main-layout">
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="sidebar-nav">
+        <div class="nav-item active" onclick="navigate('dashboard')" data-page="dashboard"><span class="nav-icon">🏠</span>Tableau de bord</div>
+        <div class="nav-item" onclick="navigate('compte')" data-page="compte"><span class="nav-icon">💰</span>Mon Compte</div>
+        <div class="nav-item" onclick="navigate('groupes')" data-page="groupes"><span class="nav-icon">👥</span>Groupes</div>
+        <div class="nav-item" onclick="navigate('membres')" data-page="membres"><span class="nav-icon">👤</span>Membres</div>
+        <div class="nav-item" onclick="navigate('historique')" data-page="historique"><span class="nav-icon">📋</span>Historique</div>
+        <div class="nav-item" onclick="navigate('profil')" data-page="profil"><span class="nav-icon">⚙️</span>Profil</div>
+      </div>
+      <div class="sidebar-bottom">
+        <button class="btn btn-secondary btn-sm" style="width:100%;justify-content:center;" onclick="doLogout()">🚪 Déconnexion</button>
+      </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div class="page active" id="page-dashboard">
+        <div class="page-header">
+          <div class="page-title">Bonjour, <span id="dash-name">—</span> 👋</div>
+        </div>
+        <div class="stat-grid" id="dash-stats"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+          <div class="card">
+            <div style="font-family:'Sora',sans-serif;font-weight:700;margin-bottom:14px;font-size:14px;">📅 Prochains versements</div>
+            <div id="dash-upcoming"></div>
+          </div>
+          <div class="card">
+            <div style="font-family:'Sora',sans-serif;font-weight:700;margin-bottom:14px;font-size:14px;">⏰ Activité récente</div>
+            <div id="dash-activity"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- COMPTE -->
+      <div class="page" id="page-compte">
+        <div class="page-header"><div class="page-title">Mon <span>Compte</span></div></div>
+        <div class="compte-hero">
+          <div class="compte-label">Solde disponible</div>
+          <div class="compte-balance" id="compte-balance"><span>XAF</span> 0</div>
+          <div style="margin-top:14px;display:flex;gap:10px;position:relative;z-index:1;">
+            <button class="btn btn-sm" style="background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);width:auto;" onclick="openModal('modal-recharge')">💳 Recharger</button>
+            <button class="btn btn-sm" style="background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);width:auto;" onclick="openModal('modal-virement')">🔄 Virement vers groupe</button>
+          </div>
+        </div>
+        <div class="card">
+          <div style="font-family:'Sora',sans-serif;font-weight:700;margin-bottom:14px;font-size:14px;">📊 Mes Tontines actives</div>
+          <div id="compte-tontines"></div>
+        </div>
+        <div class="card" style="margin-top:16px;">
+          <div style="font-family:'Sora',sans-serif;font-weight:700;margin-bottom:14px;font-size:14px;">🏦 Dernières transactions</div>
+          <div id="compte-transactions"></div>
+        </div>
+      </div>
+
+      <!-- GROUPES -->
+      <div class="page" id="page-groupes">
+        <!-- LISTE -->
+        <div id="group-list-view">
+          <div class="page-header">
+            <div class="page-title">Mes <span>Groupes</span></div>
+            <button class="btn btn-primary btn-sm" onclick="openModal('modal-create-group')">+ Créer un groupe</button>
+          </div>
+          <div class="group-grid" id="group-grid"></div>
+        </div>
+        <!-- DETAIL -->
+        <div id="group-detail-view">
+          <button class="back-btn" onclick="showGroupList()">← Retour aux groupes</button>
+          <div id="group-detail-content"></div>
+        </div>
+      </div>
+
+      <!-- MEMBRES -->
+      <div class="page" id="page-membres">
+        <div class="page-header">
+          <div class="page-title">Gestion des <span>Membres</span></div>
+          <button class="btn btn-primary btn-sm" onclick="openModal('modal-invite')">+ Inviter un membre</button>
+        </div>
+        <div class="card" style="margin-bottom:16px;">
+          <div style="font-family:'Sora',sans-serif;font-weight:700;margin-bottom:14px;font-size:14px;">📩 Demandes en attente</div>
+          <div id="pending-invites"></div>
+        </div>
+        <div class="card">
+          <div style="font-family:'Sora',sans-serif;font-weight:700;margin-bottom:14px;font-size:14px;">🌐 Membres sur la plateforme</div>
+          <div id="platform-members"></div>
+        </div>
+      </div>
+
+      <!-- HISTORIQUE -->
+      <div class="page" id="page-historique">
+        <div class="page-header"><div class="page-title">📋 <span>Historique</span></div></div>
+        <div class="card">
+          <div style="overflow-x:auto;">
+            <table>
+              <thead><tr><th>Date</th><th>Type</th><th>Groupe</th><th>Montant</th><th>Statut</th></tr></thead>
+              <tbody id="historique-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROFIL -->
+      <div class="page" id="page-profil">
+        <div class="page-header"><div class="page-title">Mon <span>Profil</span></div></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+          <div class="card">
+            <div class="profile-avatar-big" id="profil-avatar"></div>
+            <div style="text-align:center;margin-bottom:20px;">
+              <div style="font-family:'Sora',sans-serif;font-weight:700;font-size:17px;" id="profil-name-display"></div>
+              <div style="color:var(--text3);font-size:13px;" id="profil-email-display"></div>
+            </div>
+            <div class="form-group"><label>Prénom & Nom</label><input type="text" id="profil-name-input"/></div>
+            <div class="form-group"><label>Téléphone</label><input type="tel" id="profil-phone-input"/></div>
+            <div class="form-group"><label>Opérateur préféré</label>
+              <select id="profil-operator">
+                <option value="airtel">Airtel Money</option>
+                <option value="moov">Moov Money</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" onclick="saveProfile()">💾 Enregistrer</button>
+          </div>
+          <div class="card">
+            <div style="font-family:'Sora',sans-serif;font-weight:700;margin-bottom:16px;font-size:14px;">🔒 Changer le mot de passe</div>
+            <div class="form-group"><label>Ancien mot de passe</label><input type="password" id="old-pwd"/></div>
+            <div class="form-group"><label>Nouveau mot de passe</label><input type="password" id="new-pwd"/></div>
+            <div class="form-group"><label>Confirmer</label><input type="password" id="new-pwd2"/></div>
+            <button class="btn btn-secondary" onclick="changePwd()">Modifier le mot de passe</button>
+            <div class="divider"></div>
+            <div style="font-family:'Sora',sans-serif;font-weight:700;margin-bottom:12px;font-size:14px;">📊 Statistiques</div>
+            <div id="profil-stats"></div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end .content -->
+  </div><!-- end .main-layout -->
+</div><!-- end #app -->
+
+<!-- ────── MODALS ────── -->
+
+<!-- CREATE GROUP -->
+<div class="modal-overlay" id="modal-create-group">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">➕ Créer un groupe</div><button class="modal-close" onclick="closeModal('modal-create-group')">✕</button></div>
+    <div class="form-group"><label>Nom du groupe</label><input type="text" id="cg-name" placeholder="Ex: Tontine Famille"/></div>
+    <div class="form-group"><label>Montant par personne (XAF)</label><input type="number" id="cg-amount" placeholder="10000" min="500"/></div>
+    <div class="form-group"><label>Cycle de versement</label>
+      <select id="cg-cycle">
+        <option value="daily">Quotidien</option>
+        <option value="weekly" selected>Hebdomadaire</option>
+        <option value="biweekly">Bi-mensuel</option>
+        <option value="monthly">Mensuel</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Date de démarrage</label><input type="date" id="cg-start"/></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-create-group')">Annuler</button>
+      <button class="btn btn-primary" onclick="createGroup()">Créer</button>
+    </div>
+  </div>
+</div>
+
+<!-- RECHARGE COMPTE -->
+<div class="modal-overlay" id="modal-recharge">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">💳 Recharger mon compte</div><button class="modal-close" onclick="closeModal('modal-recharge')">✕</button></div>
+    <div class="form-group"><label>Opérateur</label>
+      <select id="rech-operator">
+        <option value="airtel">Airtel Money</option>
+        <option value="moov">Moov Money</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Numéro Mobile Money</label><input type="tel" id="rech-phone" placeholder="+241 0X XX XX XX"/></div>
+    <div class="form-group"><label>Montant (XAF)</label><input type="number" id="rech-amount" placeholder="50000" min="1000"/></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-recharge')">Annuler</button>
+      <button class="btn btn-yellow" onclick="doRecharge()">Recharger</button>
+    </div>
+  </div>
+</div>
+
+<!-- VIREMENT VERS GROUPE -->
+<div class="modal-overlay" id="modal-virement">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">🔄 Virer vers un groupe</div><button class="modal-close" onclick="closeModal('modal-virement')">✕</button></div>
+    <div id="virement-content"></div>
+    <div id="virement-rows"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-virement')">Annuler</button>
+      <button class="btn btn-primary" onclick="doVirement()">Confirmer les virements</button>
+    </div>
+  </div>
+</div>
+
+<!-- INVITE MEMBRE -->
+<div class="modal-overlay" id="modal-invite">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">📩 Inviter un membre</div><button class="modal-close" onclick="closeModal('modal-invite')">✕</button></div>
+    <div class="form-group"><label>Rechercher par email ou téléphone</label><input type="text" id="invite-search" placeholder="email ou téléphone" oninput="searchUser(this.value)"/></div>
+    <div id="invite-results"></div>
+    <div class="form-group" style="margin-top:12px;"><label>Groupe cible</label>
+      <select id="invite-group-select"></select>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-invite')">Annuler</button>
+      <button class="btn btn-primary" onclick="sendInvite()">Envoyer l'invitation</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT GROUP -->
+<div class="modal-overlay" id="modal-edit-group">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">✏️ Modifier le groupe</div><button class="modal-close" onclick="closeModal('modal-edit-group')">✕</button></div>
+    <input type="hidden" id="edit-group-id"/>
+    <div class="form-group"><label>Nom du groupe</label><input type="text" id="edit-group-name"/></div>
+    <div class="form-group"><label>Cycle</label>
+      <select id="edit-group-cycle">
+        <option value="daily">Quotidien</option>
+        <option value="weekly">Hebdomadaire</option>
+        <option value="biweekly">Bi-mensuel</option>
+        <option value="monthly">Mensuel</option>
+      </select>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-edit-group')">Annuler</button>
+      <button class="btn btn-primary" onclick="saveGroupEdit()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- RENOUVELER TONTINE -->
+<div class="modal-overlay" id="modal-renew">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">🔄 Renouveler la tontine</div><button class="modal-close" onclick="closeModal('modal-renew')">✕</button></div>
+    <input type="hidden" id="renew-group-id"/>
+    <div class="form-group"><label>Nouveau cycle</label>
+      <select id="renew-cycle">
+        <option value="daily">Quotidien</option>
+        <option value="weekly">Hebdomadaire</option>
+        <option value="biweekly">Bi-mensuel</option>
+        <option value="monthly">Mensuel</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Nouveau montant par personne (XAF)</label><input type="number" id="renew-amount" min="500"/></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-renew')">Annuler</button>
+      <button class="btn btn-primary" onclick="renewTontine()">Renouveler</button>
+    </div>
+  </div>
+</div>
+
+<!-- FIREBASE -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, updatePassword, reauthenticateWithCredential, EmailAuthProvider } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, setDoc, getDoc, getDocs, addDoc, updateDoc, deleteDoc, collection, query, where, orderBy, onSnapshot, serverTimestamp, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// ── FIREBASE CONFIG ──
+const firebaseConfig = {
+  apiKey: "AIzaSyChKsGaAIw4prjTT4DLSE4mLpDJBlp2s-c",
+  authDomain: "tontinegabon.firebaseapp.com",
+  projectId: "tontinegabon",
+  storageBucket: "tontinegabon.firebasestorage.app",
+  messagingSenderId: "557193977851",
+  appId: "1:557193977851:web:d9f5a27f3b75d6dde1355e"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+// ── GLOBALS ──
+let currentUser = null;
+let currentUserData = null;
+let groupsUnsubscribe = null;
+let notifUnsubscribe = null;
+let selectedInviteUserId = null;
+let cycleTick = null;
+
+// ── UTILS ──
+window.fmt = n => Number(n).toLocaleString('fr-GA') + ' XAF';
+window.fmtDate = d => {
+  if(!d) return '—';
+  const dt = d.toDate ? d.toDate() : new Date(d);
+  return dt.toLocaleDateString('fr-FR', {day:'2-digit',month:'short',year:'numeric'});
+};
+function initials(name=''){return name.split(' ').map(w=>w[0]||'').join('').toUpperCase().slice(0,2)||'??';}
+function cycleLabel(c){return {daily:'Quotidien',weekly:'Hebdomadaire',biweekly:'Bi-mensuel',monthly:'Mensuel'}[c]||c;}
+function nextDate(from, cycle){
+  const d = from instanceof Date ? new Date(from) : (from.toDate ? from.toDate() : new Date(from));
+  if(cycle==='daily') d.setDate(d.getDate()+1);
+  else if(cycle==='weekly') d.setDate(d.getDate()+7);
+  else if(cycle==='biweekly') d.setDate(d.getDate()+14);
+  else d.setMonth(d.getMonth()+1);
+  return d;
+}
+
+// ── TOAST ──
+window.toast = function(msg, type='info'){
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  const icons = {success:'✅',error:'❌',warn:'⚠️',info:'ℹ️'};
+  t.innerHTML = `<span>${icons[type]||'ℹ️'}</span><span>${msg}</span>`;
+  document.getElementById('toast-wrap').appendChild(t);
+  setTimeout(()=>{t.style.animation='toastOut .3s ease forwards';setTimeout(()=>t.remove(),300);},3500);
+};
+
+// ── MODALS ──
+window.openModal = function(id){ document.getElementById(id).classList.add('open'); };
+window.closeModal = function(id){ document.getElementById(id).classList.remove('open'); };
+document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');}));
+
+// ── NAVIGATION ──
+window.navigate = function(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const p = document.getElementById('page-'+page);
+  if(p){ p.classList.add('active'); }
+  const n = document.querySelector(`[data-page="${page}"]`);
+  if(n) n.classList.add('active');
+  if(page==='dashboard') renderDashboard();
+  if(page==='compte') renderCompte();
+  if(page==='groupes'){ showGroupList(); renderGroups(); }
+  if(page==='membres') renderMembers();
+  if(page==='historique') renderHistorique();
+  if(page==='profil') renderProfil();
+};
+
+// ── AUTH TAB ──
+window.switchAuthTab = function(tab){
+  document.querySelectorAll('.auth-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelector(`.auth-tab[onclick*="${tab}"]`).classList.add('active');
+  document.getElementById('login-form').style.display = tab==='login'?'':'none';
+  document.getElementById('register-form').style.display = tab==='register'?'':'none';
+  document.getElementById('auth-err').style.display='none';
+};
+
+// ── PASSWORD STRENGTH ──
+window.checkPwd = function(pwd){
+  let score=0;
+  if(pwd.length>=8)score++;
+  if(/[A-Z]/.test(pwd))score++;
+  if(/[0-9]/.test(pwd))score++;
+  if(/[^A-Za-z0-9]/.test(pwd))score++;
+  const bars=['pb1','pb2','pb3','pb4'];
+  const labels=['Faible','Moyen','Bon','Fort'];
+  bars.forEach((b,i)=>{
+    const el=document.getElementById(b);
+    el.className='pwd-bar'+(i<score?` active-${score}`:'');
+  });
+  document.getElementById('pwd-label').textContent=score>0?labels[score-1]:'Entrez un mot de passe';
+};
+
+function authError(msg){ const e=document.getElementById('auth-err'); e.textContent=msg; e.style.display='block'; }
+
+// ── REGISTER ──
+window.doRegister = async function(){
+  const name=document.getElementById('reg-name').value.trim();
+  const email=document.getElementById('reg-email').value.trim();
+  const phone=document.getElementById('reg-phone').value.trim();
+  const pwd=document.getElementById('reg-pwd').value;
+  const pwd2=document.getElementById('reg-pwd2').value;
+  if(!name||!email||!phone||!pwd) return authError('Tous les champs sont requis.');
+  if(pwd.length<8) return authError('Le mot de passe doit avoir au moins 8 caractères.');
+  if(!/[A-Z]/.test(pwd)) return authError('Le mot de passe doit contenir au moins une majuscule.');
+  if(!/[0-9]/.test(pwd)) return authError('Le mot de passe doit contenir au moins un chiffre.');
+  if(pwd!==pwd2) return authError('Les mots de passe ne correspondent pas.');
+  try{
+    const cred = await createUserWithEmailAndPassword(auth, email, pwd);
+    await setDoc(doc(db,'users',cred.user.uid),{
+      name, email, phone, operator:'airtel', balance:0, createdAt:serverTimestamp(), groups:[]
+    });
+    toast('Compte créé avec succès !','success');
+  } catch(e){ authError(e.message); }
+};
+
+// ── LOGIN ──
+window.doLogin = async function(){
+  const email=document.getElementById('login-email').value.trim();
+  const pwd=document.getElementById('login-pwd').value;
+  if(!email||!pwd) return authError('Email et mot de passe requis.');
+  try{
+    await signInWithEmailAndPassword(auth,email,pwd);
+  } catch(e){ authError('Email ou mot de passe incorrect.'); }
+};
+
+// ── LOGOUT ──
+window.doLogout = async function(){
+  if(groupsUnsubscribe) groupsUnsubscribe();
+  if(notifUnsubscribe) notifUnsubscribe();
+  if(cycleTick) clearInterval(cycleTick);
+  await signOut(auth);
+};
+
+// ── AUTH STATE ──
+onAuthStateChanged(auth, async user=>{
+  document.getElementById('loader').style.display='none';
+  if(user){
+    currentUser = user;
+    const snap = await getDoc(doc(db,'users',user.uid));
+    if(!snap.exists()){await signOut(auth);return;}
+    currentUserData = snap.data();
+    document.getElementById('auth-screen').style.display='none';
+    document.getElementById('app').style.display='flex';
+    document.getElementById('topbar-avatar').textContent = initials(currentUserData.name);
+    subscribeNotifications();
+    subscribeGroups();
+    navigate('dashboard');
+    cycleTick = setInterval(checkCycles, 60000);
+    checkCycles();
+  } else {
+    currentUser=null; currentUserData=null;
+    document.getElementById('auth-screen').style.display='flex';
+    document.getElementById('app').style.display='none';
+  }
+});
+
+// ── RELOAD USER DATA ──
+async function reloadUser(){
+  const snap=await getDoc(doc(db,'users',currentUser.uid));
+  if(snap.exists()) currentUserData=snap.data();
+}
+
+// ── NOTIFICATIONS ──
+function subscribeNotifications(){
+  const q = query(collection(db,'notifications'), where('userId','==',currentUser.uid), orderBy('createdAt','desc'));
+  notifUnsubscribe = onSnapshot(q, snap=>{
+    let unread=0;
+    const list=document.getElementById('notif-list');
+    list.innerHTML='';
+    if(snap.empty){ list.innerHTML='<div class="empty-state"><div class="e-icon">🔔</div><p>Aucune notification</p></div>'; }
+    snap.forEach(d=>{
+      const n=d.data();
+      if(!n.read) unread++;
+      const div=document.createElement('div');
+      div.className=`notif-item${!n.read?' unread':''}${n.type==='warn'?' warn':n.type==='danger'?' danger':''}`;
+      div.innerHTML=`<div class="n-title">${n.title}</div><div class="n-body">${n.body}</div><div class="n-time">${n.createdAt?fmtDate(n.createdAt):''}</div>`;
+      div.onclick=()=>markRead(d.id);
+      list.appendChild(div);
+    });
+    const badge=document.getElementById('notif-count');
+    badge.textContent=unread;
+    badge.style.display=unread>0?'flex':'none';
+  });
+}
+
+async function addNotif(userId, title, body, type='info'){
+  await addDoc(collection(db,'notifications'),{userId,title,body,type,read:false,createdAt:serverTimestamp()});
+}
+
+async function markRead(id){
+  await updateDoc(doc(db,'notifications',id),{read:true});
+}
+
+window.markAllRead = async function(){
+  const q=query(collection(db,'notifications'),where('userId','==',currentUser.uid),where('read','==',false));
+  const snap=await getDocs(q);
+  snap.forEach(d=>updateDoc(doc(db,'notifications',d.id),{read:true}));
+};
+
+window.toggleNotifPanel = function(){
+  document.getElementById('notif-panel').classList.toggle('open');
+};
+
+// ── DASHBOARD ──
+async function renderDashboard(){
+  await reloadUser();
+  document.getElementById('dash-name').textContent = (currentUserData.name||'').split(' ')[0];
+  const myGroups = await getMyGroups();
+  const totalGain = myGroups.reduce((a,g)=>{
+    const members = g.members||[];
+    return a + (g.amount||0)*members.length;
+  },0);
+  const pending = myGroups.filter(g=>g.status==='active').length;
+
+  document.getElementById('dash-stats').innerHTML=`
+    <div class="stat-card green"><div class="stat-label">Solde compte</div><div class="stat-value">${fmt(currentUserData.balance||0)}</div></div>
+    <div class="stat-card yellow"><div class="stat-label">Groupes actifs</div><div class="stat-value">${pending}</div></div>
+    <div class="stat-card blue"><div class="stat-label">Gain potentiel</div><div class="stat-value">${fmt(totalGain)}</div></div>
+    <div class="stat-card red"><div class="stat-label">Total groupes</div><div class="stat-value">${myGroups.length}</div></div>
+  `;
+
+  // Upcoming
+  const up = document.getElementById('dash-upcoming');
+  up.innerHTML='';
+  const now=new Date();
+  let rows='';
+  for(const g of myGroups){
+    if(g.status!=='active') continue;
+    const next = g.nextCycleDate ? (g.nextCycleDate.toDate?g.nextCycleDate.toDate():new Date(g.nextCycleDate)) : new Date();
+    const diff = Math.ceil((next-now)/86400000);
+    rows+=`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);">
+      <div><div style="font-size:13px;font-weight:600;">${g.name}</div><div style="font-size:11px;color:var(--text3);">${cycleLabel(g.cycle)}</div></div>
+      <div class="badge ${diff<=1?'badge-red':diff<=3?'badge-yellow':'badge-green'}">${diff<=0?'Aujourd\'hui':diff+'j'}</div>
+    </div>`;
+  }
+  up.innerHTML = rows || '<div class="empty-state"><div class="e-icon">📅</div><p>Aucun versement imminent</p></div>';
+
+  // Activity
+  const actDiv = document.getElementById('dash-activity');
+  const txSnap = await getDocs(query(collection(db,'transactions'),where('userId','==',currentUser.uid),orderBy('createdAt','desc')));
+  actDiv.innerHTML='';
+  let actHtml='';
+  let count=0;
+  txSnap.forEach(d=>{
+    if(count++>=5) return;
+    const t=d.data();
+    actHtml+=`<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;">
+      <span>${t.description||t.type}</span>
+      <span class="${t.amount>=0?'':''}${t.type==='gain'||t.type==='recharge'?'badge badge-green':'badge badge-red'}">${t.amount>=0?'+':''}${fmt(t.amount)}</span>
+    </div>`;
+  });
+  actDiv.innerHTML = actHtml || '<div class="empty-state"><div class="e-icon">📊</div><p>Aucune activité</p></div>';
+}
+
+// ── GET MY GROUPS ──
+async function getMyGroups(){
+  const q=query(collection(db,'groups'),where('memberIds','array-contains',currentUser.uid));
+  const snap=await getDocs(q);
+  return snap.docs.map(d=>({id:d.id,...d.data()}));
+}
+
+// ── SUBSCRIBE GROUPS REALTIME ──
+function subscribeGroups(){
+  const q=query(collection(db,'groups'),where('memberIds','array-contains',currentUser.uid));
+  groupsUnsubscribe=onSnapshot(q,()=>{
+    const page=document.querySelector('.page.active');
+    if(page && page.id==='page-groupes') renderGroups();
+    if(page && page.id==='page-compte') renderCompte();
+    if(page && page.id==='page-dashboard') renderDashboard();
+  });
+}
+
+// ── RENDER GROUPS ──
+async function renderGroups(){
+  const groups = await getMyGroups();
+  const grid = document.getElementById('group-grid');
+  if(groups.length===0){
+    grid.innerHTML='<div class="empty-state" style="grid-column:1/-1;"><div class="e-icon">👥</div><p>Aucun groupe. Créez-en un !</p></div>';
+    return;
+  }
+  grid.innerHTML = groups.map(g=>{
+    const members = g.members||[];
+    const paid = members.filter(m=>m.paidThisCycle).length;
+    const total = members.length;
+    const pct = total>0?Math.round(paid/total*100):0;
+    const currentRecipient = members.find(m=>m.order===(g.currentRound||0));
+    const isOwner = g.createdBy===currentUser.uid;
+    return `<div class="group-card" onclick="showGroupDetail('${g.id}')">
+      <div class="gc-name">${g.name}</div>
+      <div class="gc-meta">
+        <span class="badge badge-green">${cycleLabel(g.cycle)}</span>
+        <span class="badge badge-yellow">${fmt(g.amount)}/pers</span>
+        <span class="badge ${g.status==='active'?'badge-green':'badge-gray'}">${g.status==='active'?'Actif':'Terminé'}</span>
+        ${isOwner?'<span class="badge badge-blue">Admin</span>':''}
+      </div>
+      <div class="gc-info">
+        <span>👥 ${total} membres</span>
+        <span>💰 Total: ${fmt((g.amount||0)*total)}</span>
+      </div>
+      <div class="gc-info" style="margin-top:4px;">
+        <span>📅 ${fmtDate(g.nextCycleDate)}</span>
+        <span>🏆 Tour: ${(g.currentRound||0)+1}/${total}</span>
+      </div>
+      <div class="gc-progress">
+        <div style="font-size:11px;color:var(--text3);">Versements ce cycle: ${paid}/${total}</div>
+        <div class="gc-progress-bar"><div class="gc-progress-fill" style="width:${pct}%"></div></div>
+      </div>
+      <div class="gc-actions" onclick="event.stopPropagation()">
+        ${isOwner?`<button class="btn btn-sm btn-secondary" onclick="editGroup('${g.id}')">✏️</button>`:''}
+        ${isOwner?`<button class="btn btn-sm btn-danger" onclick="deleteGroup('${g.id}')">🗑️</button>`:''}
+        <button class="btn btn-sm btn-primary" style="flex:1;" onclick="showGroupDetail('${g.id}')">Voir détails</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── GROUP DETAIL ──
+window.showGroupList = function(){
+  document.getElementById('group-list-view').style.display='';
+  document.getElementById('group-detail-view').classList.remove('active');
+  renderGroups();
+};
+
+window.showGroupDetail = async function(gid){
+  document.getElementById('group-list-view').style.display='none';
+  document.getElementById('group-detail-view').classList.add('active');
+  const snap=await getDoc(doc(db,'groups',gid));
+  if(!snap.exists()) return;
+  const g={id:snap.id,...snap.data()};
+  const isOwner = g.createdBy===currentUser.uid;
+  const members = g.members||[];
+  const round = g.currentRound||0;
+  const allPaid = members.every(m=>m.paidThisCycle);
+  const allReceived = round >= members.length;
+  const currentBalance = members.reduce((a,m)=>a+(m.paidThisCycle?(g.amount||0):0),0);
+
+  let membersHtml = '<div class="order-list">';
+  members.forEach((m,i)=>{
+    const isCurrentRound = m.order===round;
+    const hasTaken = m.order<round;
+    const receiveDate = m.receiveDate ? fmtDate(m.receiveDate) : '—';
+    const payDate = m.lastPayDate ? fmtDate(m.lastPayDate) : '—';
+    membersHtml += `<div class="ol-item">
+      <div class="ol-pos ${isCurrentRound?'current':hasTaken?'done':''}">${m.order+1}</div>
+      <div class="member-avatar">${initials(m.name)}</div>
+      <div style="flex:1;min-width:0;">
+        <div class="member-name">${m.name}${m.uid===currentUser.uid?' (Moi)':''}</div>
+        <div class="member-sub">📅 Versement: ${payDate} | 🏆 Réception: ${receiveDate}</div>
+        <div style="margin-top:4px;display:flex;gap:6px;flex-wrap:wrap;">
+          <span class="badge ${m.paidThisCycle?'badge-green':'badge-red'}">${m.paidThisCycle?'✅ Payé':'⏳ En attente'}</span>
+          ${hasTaken?'<span class="badge badge-gray">✔ A reçu</span>':isCurrentRound?'<span class="badge badge-yellow">⭐ Tour actuel</span>':''}
+        </div>
+      </div>
+      ${isOwner?`<div class="move-btns">
+        <button class="move-btn" onclick="moveOrder('${gid}',${i},'up')">▲</button>
+        <button class="move-btn" onclick="moveOrder('${gid}',${i},'down')">▼</button>
+      </div>`:''}
+      ${isOwner?`<button class="btn btn-sm btn-danger" style="margin-left:4px;" onclick="removeMember('${gid}','${m.uid}')">🗑️</button>`:''}
+    </div>`;
+  });
+  membersHtml += '</div>';
+
+  const myMember = members.find(m=>m.uid===currentUser.uid);
+  const myPaid = myMember?.paidThisCycle;
+  const now = new Date();
+  const nextDate_ = g.nextCycleDate?(g.nextCycleDate.toDate?g.nextCycleDate.toDate():new Date(g.nextCycleDate)):null;
+  const canPay = !myPaid && g.status==='active' && nextDate_ && now<=nextDate_;
+
+  document.getElementById('group-detail-content').innerHTML=`
+    <div class="page-header">
+      <div>
+        <div class="page-title">${g.name}</div>
+        <div style="display:flex;gap:8px;margin-top:6px;">
+          <span class="badge badge-green">${cycleLabel(g.cycle)}</span>
+          <span class="badge badge-yellow">${fmt(g.amount)}/pers</span>
+          <span class="badge ${g.status==='active'?'badge-green':'badge-gray'}">${g.status==='active'?'Actif':'Terminé'}</span>
+        </div>
+      </div>
+      ${isOwner?`<div style="display:flex;gap:8px;">
+        <button class="btn btn-sm btn-secondary" onclick="openInviteForGroup('${gid}')">+ Membre</button>
+        <button class="btn btn-sm btn-secondary" onclick="editGroup('${gid}')">✏️</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteGroup('${gid}')">🗑️</button>
+      </div>`:''}
+    </div>
+
+    <div class="stat-grid" style="margin-bottom:16px;">
+      <div class="stat-card green"><div class="stat-label">Montant actuel du groupe</div><div class="stat-value">${fmt(currentBalance)}</div></div>
+      <div class="stat-card yellow"><div class="stat-label">Gain total/personne</div><div class="stat-value">${fmt((g.amount||0)*members.length)}</div></div>
+      <div class="stat-card blue"><div class="stat-label">Tour actuel</div><div class="stat-value">${round+1} / ${members.length}</div></div>
+      <div class="stat-card red"><div class="stat-label">Prochain versement</div><div class="stat-value" style="font-size:15px;">${nextDate_?fmtDate(g.nextCycleDate):'—'}</div></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 300px;gap:16px;">
+      <div class="card">
+        <div style="font-family:'Sora',sans-serif;font-weight:700;margin-bottom:14px;font-size:14px;">📋 Ordre de réception</div>
+        ${membersHtml}
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:12px;">
+          <div style="font-family:'Sora',sans-serif;font-weight:700;margin-bottom:12px;font-size:14px;">💳 Mon versement</div>
+          ${g.status==='active'?`
+            <div style="margin-bottom:10px;">
+              <div class="badge ${myPaid?'badge-green':'badge-red'}" style="font-size:13px;padding:6px 12px;">${myPaid?'✅ Versement effectué':'⏳ Versement en attente'}</div>
+            </div>
+            ${!myPaid?`<button class="btn btn-primary" onclick="payFromAccount('${gid}')">💰 Verser ${fmt(g.amount||0)}</button>`:''}
+          `:allReceived?`
+            <div class="badge badge-green" style="font-size:13px;padding:8px 12px;">🎉 Tontine terminée !</div>
+            ${isOwner?`<button class="btn btn-yellow" style="margin-top:10px;" onclick="openRenew('${gid}')">🔄 Renouveler</button>`:''}
+          `:''}
+        </div>
+        ${isOwner && g.status==='active'?`
+          <div class="card">
+            <div style="font-family:'Sora',sans-serif;font-weight:700;margin-bottom:10px;font-size:13px;">⚙️ Actions admin</div>
+            ${allPaid?`<button class="btn btn-yellow btn-sm" style="width:100%;margin-bottom:6px;" onclick="distributeGain('${gid}')">🏆 Distribuer le gain</button>`:'<div style="font-size:12px;color:var(--text3);">Attendez que tous paient</div>'}
+          </div>
+        `:''}
+      </div>
+    </div>
+  `;
+};
+
+// ── CREATE GROUP ──
+window.createGroup = async function(){
+  const name=document.getElementById('cg-name').value.trim();
+  const amount=parseFloat(document.getElementById('cg-amount').value)||0;
+  const cycle=document.getElementById('cg-cycle').value;
+  const startVal=document.getElementById('cg-start').value;
+  if(!name||!amount) return toast('Remplissez tous les champs','error');
+  const startDate = startVal ? new Date(startVal) : new Date();
+  const nDate = nextDate(startDate, cycle);
+
+  const memberData = {
+    uid: currentUser.uid,
+    name: currentUserData.name,
+    order: 0,
+    paidThisCycle: false,
+    lastPayDate: null,
+    receiveDate: nDate.toISOString(),
+    email: currentUser.email,
+    phone: currentUserData.phone||''
+  };
+
+  const ref = await addDoc(collection(db,'groups'),{
+    name, amount, cycle,
+    status: 'active',
+    createdBy: currentUser.uid,
+    createdByName: currentUserData.name,
+    memberIds: [currentUser.uid],
+    members: [memberData],
+    currentRound: 0,
+    startDate: startDate.toISOString(),
+    nextCycleDate: nDate,
+    createdAt: serverTimestamp()
+  });
+
+  await updateDoc(doc(db,'users',currentUser.uid),{groups: arrayUnion(ref.id)});
+  closeModal('modal-create-group');
+  toast('Groupe créé avec succès !','success');
+  await addNotif(currentUser.uid,'Groupe créé',`Le groupe "${name}" a été créé.`,'info');
+  renderGroups();
+};
+
+// ── DELETE GROUP ──
+window.deleteGroup = async function(gid){
+  if(!confirm('Supprimer ce groupe ?')) return;
+  const snap=await getDoc(doc(db,'groups',gid));
+  if(!snap.exists()) return;
+  const g=snap.data();
+  if(g.createdBy!==currentUser.uid) return toast('Accès refusé','error');
+  // Notify all members
+  for(const m of (g.members||[])){
+    await addNotif(m.uid,'Groupe supprimé',`Le groupe "${g.name}" a été supprimé.`,'danger');
+  }
+  await deleteDoc(doc(db,'groups',gid));
+  for(const uid of (g.memberIds||[])){
+    await updateDoc(doc(db,'users',uid),{groups: arrayRemove(gid)});
+  }
+  toast('Groupe supprimé','warn');
+  showGroupList();
+};
+
+// ── EDIT GROUP ──
+window.editGroup = async function(gid){
+  const snap=await getDoc(doc(db,'groups',gid));
+  if(!snap.exists()) return;
+  const g=snap.data();
+  document.getElementById('edit-group-id').value=gid;
+  document.getElementById('edit-group-name').value=g.name;
+  document.getElementById('edit-group-cycle').value=g.cycle;
+  openModal('modal-edit-group');
+};
+
+window.saveGroupEdit = async function(){
+  const gid=document.getElementById('edit-group-id').value;
+  const name=document.getElementById('edit-group-name').value.trim();
+  const cycle=document.getElementById('edit-group-cycle').value;
+  if(!name) return toast('Nom requis','error');
+  await updateDoc(doc(db,'groups',gid),{name,cycle});
+  closeModal('modal-edit-group');
+  toast('Groupe modifié','success');
+  showGroupDetail(gid);
+};
+
+// ── MOVE ORDER ──
+window.moveOrder = async function(gid, idx, dir){
+  const snap=await getDoc(doc(db,'groups',gid));
+  if(!snap.exists()) return;
+  const g=snap.data();
+  const members=[...g.members];
+  const target = dir==='up'?idx-1:idx+1;
+  if(target<0||target>=members.length) return;
+  [members[idx],members[target]]=[members[target],members[idx]];
+  members.forEach((m,i)=>m.order=i);
+  await updateDoc(doc(db,'groups',gid),{members});
+  toast('Ordre modifié','success');
+  showGroupDetail(gid);
+};
+
+// ── REMOVE MEMBER ──
+window.removeMember = async function(gid, uid){
+  if(!confirm('Retirer ce membre du groupe ?')) return;
+  const snap=await getDoc(doc(db,'groups',gid));
+  if(!snap.exists()) return;
+  const g=snap.data();
+  if(g.createdBy!==currentUser.uid) return toast('Accès refusé','error');
+  const members=g.members.filter(m=>m.uid!==uid);
+  members.forEach((m,i)=>m.order=i);
+  const memberIds=g.memberIds.filter(id=>id!==uid);
+  await updateDoc(doc(db,'groups',gid),{members,memberIds});
+  await updateDoc(doc(db,'users',uid),{groups:arrayRemove(gid)});
+  await addNotif(uid,'Retiré d\'un groupe',`Vous avez été retiré du groupe "${g.name}".`,'warn');
+  toast('Membre retiré','warn');
+  showGroupDetail(gid);
+};
+
+// ── PAY FROM ACCOUNT ──
+window.payFromAccount = async function(gid){
+  await reloadUser();
+  const snap=await getDoc(doc(db,'groups',gid));
+  if(!snap.exists()) return;
+  const g=snap.data();
+  const amount=g.amount||0;
+  if((currentUserData.balance||0)<amount) return toast('Solde insuffisant. Rechargez votre compte.','error');
+
+  const members=[...g.members];
+  const idx=members.findIndex(m=>m.uid===currentUser.uid);
+  if(idx===-1) return;
+  members[idx].paidThisCycle=true;
+  members[idx].lastPayDate=new Date().toISOString();
+
+  await updateDoc(doc(db,'groups',gid),{members});
+  await updateDoc(doc(db,'users',currentUser.uid),{balance:(currentUserData.balance-amount)});
+  currentUserData.balance-=amount;
+
+  await addDoc(collection(db,'transactions'),{
+    userId:currentUser.uid, type:'versement', amount:-amount,
+    description:`Versement - ${g.name}`, groupId:gid, createdAt:serverTimestamp()
+  });
+
+  // Notify group admin
+  if(g.createdBy!==currentUser.uid)
+    await addNotif(g.createdBy,'Versement reçu',`${currentUserData.name} a versé ${fmt(amount)} dans "${g.name}".`,'success');
+
+  // Notify user
+  await addNotif(currentUser.uid,'Versement effectué',`Vous avez versé ${fmt(amount)} dans "${g.name}".`,'success');
+
+  toast(`Versement de ${fmt(amount)} effectué !`,'success');
+  showGroupDetail(gid);
+};
+
+// ── DISTRIBUTE GAIN ──
+window.distributeGain = async function(gid){
+  const snap=await getDoc(doc(db,'groups',gid));
+  if(!snap.exists()) return;
+  const g=snap.data();
+  const members=g.members||[];
+  const round=g.currentRound||0;
+  const now=new Date();
+
+  // Check date constraint
+  const nextD = g.nextCycleDate?(g.nextCycleDate.toDate?g.nextCycleDate.toDate():new Date(g.nextCycleDate)):now;
+  if(now<nextD) return toast(`La date d'échéance n'est pas encore atteinte (${fmtDate(g.nextCycleDate)}).`,'warn');
+
+  const allPaid=members.every(m=>m.paidThisCycle);
+  if(!allPaid) return toast('Tous les membres doivent avoir versé avant la distribution.','error');
+
+  const recipient=members.find(m=>m.order===round);
+  if(!recipient) return toast('Aucun bénéficiaire trouvé.','error');
+
+  const gain=(g.amount||0)*members.length;
+
+  // Credit recipient
+  const recSnap=await getDoc(doc(db,'users',recipient.uid));
+  if(recSnap.exists()){
+    const recData=recSnap.data();
+    await updateDoc(doc(db,'users',recipient.uid),{balance:(recData.balance||0)+gain});
+    await addDoc(collection(db,'transactions'),{
+      userId:recipient.uid, type:'gain', amount:gain,
+      description:`Gain reçu - ${g.name}`, groupId:gid, createdAt:serverTimestamp()
+    });
+    await addNotif(recipient.uid,'🏆 Gain reçu !',`Vous avez reçu ${fmt(gain)} du groupe "${g.name}".`,'success');
+  }
+
+  const newRound=round+1;
+  const allDone=newRound>=members.length;
+  const newMembers=members.map(m=>({...m,paidThisCycle:false}));
+  const newNextDate=nextDate(now,g.cycle);
+
+  await updateDoc(doc(db,'groups',gid),{
+    members:newMembers,
+    currentRound:newRound,
+    nextCycleDate:newNextDate,
+    status:allDone?'completed':'active'
+  });
+
+  // Notify all members
+  for(const m of members){
+    if(m.uid!==recipient.uid)
+      await addNotif(m.uid,'Gain distribué',`${recipient.name} a reçu le gain de "${g.name}". Prochain cycle le ${fmtDate(newNextDate)}.`,'info');
+  }
+
+  toast(`${fmt(gain)} versé à ${recipient.name} !`,'success');
+  if(allDone) toast('Tontine terminée ! Tous les membres ont reçu leur gain.','info');
+  showGroupDetail(gid);
+};
+
+// ── RENEW TONTINE ──
+window.openRenew = function(gid){
+  document.getElementById('renew-group-id').value=gid;
+  openModal('modal-renew');
+};
+
+window.renewTontine = async function(){
+  const gid=document.getElementById('renew-group-id').value;
+  const cycle=document.getElementById('renew-cycle').value;
+  const amount=parseFloat(document.getElementById('renew-amount').value)||0;
+  if(!amount) return toast('Montant requis','error');
+  const snap=await getDoc(doc(db,'groups',gid));
+  if(!snap.exists()) return;
+  const g=snap.data();
+  const members=g.members.map((m,i)=>({...m,order:i,paidThisCycle:false,lastPayDate:null,receiveDate:null}));
+  const nDate=nextDate(new Date(),cycle);
+  await updateDoc(doc(db,'groups',gid),{members,cycle,amount,currentRound:0,status:'active',nextCycleDate:nDate});
+  for(const m of members)
+    await addNotif(m.uid,'Tontine renouvelée',`Le groupe "${g.name}" a été renouvelé. Cycle: ${cycleLabel(cycle)}.`,'info');
+  closeModal('modal-renew');
+  toast('Tontine renouvelée !','success');
+  showGroupDetail(gid);
+};
+
+// ── COMPTE ──
+async function renderCompte(){
+  await reloadUser();
+  document.getElementById('compte-balance').innerHTML=`<span>XAF</span> ${Number(currentUserData.balance||0).toLocaleString('fr-GA')}`;
+
+  const groups=await getMyGroups();
+  const tDiv=document.getElementById('compte-tontines');
+  if(groups.length===0){ tDiv.innerHTML='<div class="empty-state"><p>Aucun groupe actif</p></div>'; }
+  else {
+    tDiv.innerHTML=`<table><thead><tr><th>Groupe</th><th>Cycle</th><th>Montant/pers</th><th>Mon statut</th><th>Prochain versement</th></tr></thead><tbody>${
+      groups.map(g=>{
+        const me=g.members?.find(m=>m.uid===currentUser.uid);
+        return `<tr><td><b>${g.name}</b></td><td>${cycleLabel(g.cycle)}</td><td>${fmt(g.amount)}</td><td><span class="badge ${me?.paidThisCycle?'badge-green':'badge-red'}">${me?.paidThisCycle?'Payé':'En attente'}</span></td><td>${fmtDate(g.nextCycleDate)}</td></tr>`;
+      }).join('')
+    }</tbody></table>`;
+  }
+
+  const txSnap=await getDocs(query(collection(db,'transactions'),where('userId','==',currentUser.uid),orderBy('createdAt','desc')));
+  const tbl=document.getElementById('compte-transactions');
+  let rows='';
+  txSnap.forEach(d=>{
+    const t=d.data();
+    rows+=`<tr><td>${fmtDate(t.createdAt)}</td><td><span class="badge ${t.type==='gain'||t.type==='recharge'?'badge-green':'badge-red'}">${t.type}</span></td><td>${t.description||'—'}</td><td>${fmt(t.amount)}</td></tr>`;
+  });
+  tbl.innerHTML=rows?`<table><thead><tr><th>Date</th><th>Type</th><th>Description</th><th>Montant</th></tr></thead><tbody>${rows}</tbody></table>`:'<div class="empty-state"><p>Aucune transaction</p></div>';
+}
+
+// ── RECHARGE ──
+window.doRecharge = async function(){
+  const amount=parseFloat(document.getElementById('rech-amount').value)||0;
+  const op=document.getElementById('rech-operator').value;
+  const phone=document.getElementById('rech-phone').value.trim();
+  if(amount<1000||!phone) return toast('Montant minimum 1000 XAF et numéro requis','error');
+  await reloadUser();
+  await updateDoc(doc(db,'users',currentUser.uid),{balance:(currentUserData.balance||0)+amount});
+  currentUserData.balance=(currentUserData.balance||0)+amount;
+  await addDoc(collection(db,'transactions'),{
+    userId:currentUser.uid, type:'recharge', amount:amount,
+    description:`Recharge via ${op==='airtel'?'Airtel Money':'Moov Money'} (${phone})`,
+    createdAt:serverTimestamp()
+  });
+  await addNotif(currentUser.uid,'💳 Recharge effectuée',`${fmt(amount)} rechargés via ${op==='airtel'?'Airtel Money':'Moov Money'}.`,'success');
+  closeModal('modal-recharge');
+  toast(`Compte rechargé de ${fmt(amount)} !`,'success');
+  renderCompte();
+};
+
+// ── VIREMENT MODAL ──
+window.openModal = function(id){
+  if(id==='modal-virement') buildVirementModal();
+  document.getElementById(id).classList.add('open');
+};
+
+async function buildVirementModal(){
+  const groups=await getMyGroups();
+  const active=groups.filter(g=>g.status==='active');
+  const wrap=document.getElementById('virement-rows');
+  if(active.length===0){ wrap.innerHTML='<p style="color:var(--text3);font-size:13px;">Aucun groupe actif.</p>'; return; }
+  wrap.innerHTML=active.map(g=>{
+    const me=g.members?.find(m=>m.uid===currentUser.uid);
+    return `<div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--bg3);border-radius:var(--radius-sm);margin-bottom:8px;">
+      <div style="flex:1;"><div style="font-weight:600;font-size:13px;">${g.name}</div><div style="font-size:11px;color:var(--text3);">Requis: ${fmt(g.amount)} | ${me?.paidThisCycle?'✅ Déjà payé':'⏳ En attente'}</div></div>
+      <input type="number" id="vir-${g.id}" placeholder="${g.amount}" value="${g.amount}" style="width:110px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:7px;color:var(--text);font-size:13px;" min="0"/>
+    </div>`;
+  }).join('');
+  document.getElementById('virement-content').innerHTML=`<div style="font-size:13px;color:var(--text2);margin-bottom:12px;">Solde disponible: <b>${fmt(currentUserData?.balance||0)}</b></div>`;
+}
+
+window.doVirement = async function(){
+  const groups=await getMyGroups();
+  const active=groups.filter(g=>g.status==='active');
+  await reloadUser();
+  let totalToSpend=0;
+  const virements=[];
+  for(const g of active){
+    const inp=document.getElementById('vir-'+g.id);
+    if(!inp) continue;
+    const amt=parseFloat(inp.value)||0;
+    if(amt>0){ virements.push({g,amt}); totalToSpend+=amt; }
+  }
+  if(totalToSpend===0) return toast('Saisissez au moins un montant','error');
+  if((currentUserData.balance||0)<totalToSpend) return toast(`Solde insuffisant. Besoin: ${fmt(totalToSpend)}. Disponible: ${fmt(currentUserData.balance)}`,'error');
+
+  for(const {g,amt} of virements){
+    const members=[...g.members];
+    const idx=members.findIndex(m=>m.uid===currentUser.uid);
+    if(idx===-1) continue;
+    if(amt<(g.amount||0)) { toast(`Montant insuffisant pour "${g.name}" (minimum ${fmt(g.amount)})`, 'warn'); continue; }
+    members[idx].paidThisCycle=true;
+    members[idx].lastPayDate=new Date().toISOString();
+    await updateDoc(doc(db,'groups',g.id),{members});
+    await addDoc(collection(db,'transactions'),{
+      userId:currentUser.uid, type:'versement', amount:-amt,
+      description:`Versement - ${g.name}`, groupId:g.id, createdAt:serverTimestamp()
+    });
+    await addNotif(currentUser.uid,'Versement effectué',`${fmt(amt)} versés dans "${g.name}".`,'success');
+    if(g.createdBy!==currentUser.uid)
+      await addNotif(g.createdBy,'Versement reçu',`${currentUserData.name} a versé ${fmt(amt)} dans "${g.name}".`,'success');
+  }
+
+  await updateDoc(doc(db,'users',currentUser.uid),{balance:(currentUserData.balance-totalToSpend)});
+  currentUserData.balance-=totalToSpend;
+  closeModal('modal-virement');
+  toast(`Total ${fmt(totalToSpend)} virés !`,'success');
+  renderCompte();
+};
+
+// ── MEMBERS ──
+async function renderMembers(){
+  // Pending invites
+  const pDiv=document.getElementById('pending-invites');
+  const pSnap=await getDocs(query(collection(db,'invites'),where('toId','==',currentUser.uid),where('status','==','pending')));
+  if(pSnap.empty){ pDiv.innerHTML='<div class="empty-state"><p>Aucune demande en attente</p></div>'; }
+  else {
+    pDiv.innerHTML='';
+    pSnap.forEach(d=>{
+      const inv=d.data();
+      const el=document.createElement('div');
+      el.className='member-row';
+      el.innerHTML=`<div class="member-avatar">${initials(inv.fromName)}</div>
+        <div class="member-info"><div class="member-name">${inv.fromName}</div><div class="member-sub">Groupe: ${inv.groupName}</div></div>
+        <div class="member-actions">
+          <button class="btn btn-primary btn-sm" onclick="respondInvite('${d.id}','${inv.groupId}','accept')">✅ Accepter</button>
+          <button class="btn btn-danger btn-sm" onclick="respondInvite('${d.id}','${inv.groupId}','reject')">❌ Refuser</button>
+        </div>`;
+      pDiv.appendChild(el);
+    });
+  }
+
+  // All platform users
+  const uDiv=document.getElementById('platform-members');
+  const uSnap=await getDocs(collection(db,'users'));
+  uDiv.innerHTML='';
+  uSnap.forEach(d=>{
+    if(d.id===currentUser.uid) return;
+    const u=d.data();
+    const el=document.createElement('div');
+    el.className='member-row';
+    el.innerHTML=`<div class="member-avatar">${initials(u.name)}</div>
+      <div class="member-info"><div class="member-name">${u.name}</div><div class="member-sub">${u.email}</div></div>`;
+    uDiv.appendChild(el);
+  });
+}
+
+window.respondInvite = async function(invId, gid, resp){
+  const invSnap=await getDoc(doc(db,'invites',invId));
+  if(!invSnap.exists()) return;
+  const inv=invSnap.data();
+  await updateDoc(doc(db,'invites',invId),{status:resp});
+  if(resp==='accept'){
+    const gSnap=await getDoc(doc(db,'groups',gid));
+    if(gSnap.exists()){
+      const g=gSnap.data();
+      const members=[...g.members];
+      const newMember={
+        uid:currentUser.uid, name:currentUserData.name,
+        order:members.length, paidThisCycle:false,
+        lastPayDate:null, receiveDate:null,
+        email:currentUser.email, phone:currentUserData.phone||''
+      };
+      members.push(newMember);
+      await updateDoc(doc(db,'groups',gid),{
+        members, memberIds:arrayUnion(currentUser.uid)
+      });
+      await updateDoc(doc(db,'users',currentUser.uid),{groups:arrayUnion(gid)});
+      await addNotif(inv.fromId,'Invitation acceptée',`${currentUserData.name} a rejoint "${g.name}".`,'success');
+      await addNotif(currentUser.uid,'Vous avez rejoint',`Vous êtes maintenant membre de "${g.name}".`,'info');
+      toast(`Vous avez rejoint "${g.name}" !`,'success');
+    }
+  } else {
+    await addNotif(inv.fromId,'Invitation refusée',`${currentUserData.name} a refusé de rejoindre "${inv.groupName}".`,'warn');
+    toast('Invitation refusée','warn');
+  }
+  renderMembers();
+};
+
+// ── INVITE ──
+window.openInviteForGroup = function(gid){
+  document.getElementById('invite-group-select').innerHTML=`<option value="${gid}">Groupe sélectionné</option>`;
+  openModal('modal-invite');
+};
+
+window.searchUser = async function(val){
+  const div=document.getElementById('invite-results');
+  if(val.length<3){ div.innerHTML=''; return; }
+  const snap=await getDocs(collection(db,'users'));
+  let html='';
+  snap.forEach(d=>{
+    if(d.id===currentUser.uid) return;
+    const u=d.data();
+    if(u.email.includes(val)||(u.phone||'').includes(val)){
+      html+=`<div class="member-row" onclick="selectInviteUser('${d.id}','${u.name}')" style="cursor:pointer;${selectedInviteUserId===d.id?'background:rgba(0,158,96,.15);':''}">
+        <div class="member-avatar">${initials(u.name)}</div>
+        <div class="member-info"><div class="member-name">${u.name}</div><div class="member-sub">${u.email}</div></div>
+      </div>`;
+    }
+  });
+  div.innerHTML = html || '<div style="font-size:12px;color:var(--text3);padding:8px;">Aucun résultat</div>';
+  // Populate group select
+  const groups=await getMyGroups();
+  const isOwner=groups.filter(g=>g.createdBy===currentUser.uid);
+  const sel=document.getElementById('invite-group-select');
+  if(!sel.dataset.filled){
+    sel.innerHTML=isOwner.map(g=>`<option value="${g.id}">${g.name}</option>`).join('');
+    sel.dataset.filled='1';
+  }
+};
+
+window.selectInviteUser = function(uid, name){
+  selectedInviteUserId=uid;
+  toast(`${name} sélectionné(e)`,'info');
+};
+
+window.sendInvite = async function(){
+  if(!selectedInviteUserId) return toast('Sélectionnez un utilisateur','error');
+  const gid=document.getElementById('invite-group-select').value;
+  if(!gid) return toast('Sélectionnez un groupe','error');
+  const gSnap=await getDoc(doc(db,'groups',gid));
+  if(!gSnap.exists()) return;
+  const g=gSnap.data();
+  if(g.memberIds?.includes(selectedInviteUserId)) return toast('Déjà membre de ce groupe','warn');
+  // Check no pending invite
+  const existing=await getDocs(query(collection(db,'invites'),where('toId','==',selectedInviteUserId),where('groupId','==',gid),where('status','==','pending')));
+  if(!existing.empty) return toast('Invitation déjà envoyée','warn');
+
+  await addDoc(collection(db,'invites'),{
+    fromId:currentUser.uid, fromName:currentUserData.name,
+    toId:selectedInviteUserId, groupId:gid, groupName:g.name,
+    status:'pending', createdAt:serverTimestamp()
+  });
+  await addNotif(selectedInviteUserId,'📩 Invitation à rejoindre',`${currentUserData.name} vous invite à rejoindre "${g.name}".`,'info');
+  selectedInviteUserId=null;
+  closeModal('modal-invite');
+  toast('Invitation envoyée !','success');
+};
+
+// ── HISTORIQUE ──
+async function renderHistorique(){
+  const snap=await getDocs(query(collection(db,'transactions'),where('userId','==',currentUser.uid),orderBy('createdAt','desc')));
+  const tbody=document.getElementById('historique-tbody');
+  let rows='';
+  snap.forEach(d=>{
+    const t=d.data();
+    rows+=`<tr>
+      <td>${fmtDate(t.createdAt)}</td>
+      <td><span class="badge ${t.type==='gain'||t.type==='recharge'?'badge-green':'badge-red'}">${t.type}</span></td>
+      <td>${t.description||'—'}</td>
+      <td style="font-weight:600;">${fmt(t.amount)}</td>
+      <td><span class="badge badge-green">✅ Complété</span></td>
+    </tr>`;
+  });
+  tbody.innerHTML = rows || '<tr><td colspan="5" style="text-align:center;color:var(--text3);padding:30px;">Aucune transaction</td></tr>';
+}
+
+// ── PROFIL ──
+function renderProfil(){
+  if(!currentUserData) return;
+  document.getElementById('profil-avatar').textContent=initials(currentUserData.name);
+  document.getElementById('profil-name-display').textContent=currentUserData.name;
+  document.getElementById('profil-email-display').textContent=currentUser.email;
+  document.getElementById('profil-name-input').value=currentUserData.name||'';
+  document.getElementById('profil-phone-input').value=currentUserData.phone||'';
+  document.getElementById('profil-operator').value=currentUserData.operator||'airtel';
+  // Stats
+  document.getElementById('profil-stats').innerHTML=`
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <div style="display:flex;justify-content:space-between;font-size:13px;padding:7px;background:var(--bg3);border-radius:6px;"><span>Solde compte</span><b>${fmt(currentUserData.balance||0)}</b></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;padding:7px;background:var(--bg3);border-radius:6px;"><span>Groupes</span><b>${(currentUserData.groups||[]).length}</b></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;padding:7px;background:var(--bg3);border-radius:6px;"><span>Membre depuis</span><b>${fmtDate(currentUserData.createdAt)}</b></div>
+    </div>`;
+}
+
+window.saveProfile = async function(){
+  const name=document.getElementById('profil-name-input').value.trim();
+  const phone=document.getElementById('profil-phone-input').value.trim();
+  const operator=document.getElementById('profil-operator').value;
+  if(!name) return toast('Le nom est requis','error');
+  await updateDoc(doc(db,'users',currentUser.uid),{name,phone,operator});
+  currentUserData={...currentUserData,name,phone,operator};
+  document.getElementById('topbar-avatar').textContent=initials(name);
+  renderProfil();
+  toast('Profil mis à jour !','success');
+};
+
+window.changePwd = async function(){
+  const oldPwd=document.getElementById('old-pwd').value;
+  const newPwd=document.getElementById('new-pwd').value;
+  const newPwd2=document.getElementById('new-pwd2').value;
+  if(!oldPwd||!newPwd) return toast('Remplissez tous les champs','error');
+  if(newPwd.length<8) return toast('Nouveau mot de passe trop court','error');
+  if(newPwd!==newPwd2) return toast('Les mots de passe ne correspondent pas','error');
+  try{
+    const cred=EmailAuthProvider.credential(currentUser.email,oldPwd);
+    await reauthenticateWithCredential(currentUser,cred);
+    await updatePassword(currentUser,newPwd);
+    toast('Mot de passe modifié !','success');
+  }catch(e){ toast('Ancien mot de passe incorrect','error'); }
+};
+
+// ── CYCLES AUTO CHECK ──
+async function checkCycles(){
+  if(!currentUser) return;
+  const groups=await getMyGroups();
+  const now=new Date();
+  for(const g of groups){
+    if(g.status!=='active') continue;
+    const nextD=g.nextCycleDate?(g.nextCycleDate.toDate?g.nextCycleDate.toDate():new Date(g.nextCycleDate)):null;
+    if(!nextD) continue;
+    // Overdue reminder
+    if(now>nextD){
+      for(const m of (g.members||[])){
+        if(!m.paidThisCycle && m.uid===currentUser.uid){
+          await addNotif(currentUser.uid,'⚠️ Versement en retard',`Votre versement pour "${g.name}" est en retard ! Échéance dépassée.`,'danger');
+        }
+      }
+    }
+    // Upcoming (1 day before)
+    const diff=(nextD-now)/86400000;
+    if(diff>0 && diff<=1){
+      const me=g.members?.find(m=>m.uid===currentUser.uid);
+      if(me && !me.paidThisCycle){
+        await addNotif(currentUser.uid,'📅 Rappel de versement',`Votre versement de ${fmt(g.amount)} pour "${g.name}" est dû demain.`,'warn');
+      }
+    }
+  }
+}
+
+// init date field
+document.getElementById('cg-start').value=new Date().toISOString().split('T')[0];
+</script>
+</body>
+</html>
